@@ -1,13 +1,13 @@
 ## Apple Security Research portal - Unofficial Client
 
-Wondering what status have changed on Apple Security portal?
+Wondering which status have changed on Apple Security portal?
 
 <img src="notification.png" width="400" />
 
 #### Authentication
 
 - login on security.apple.com
-- inspect reponse headers
+- inspect response headers
 - copy `myacinfo` and `session` cookies
 
 #### Polling

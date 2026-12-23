@@ -4,7 +4,7 @@
 Status changes and session expiry also trigger a macOS desktop notification.
 
 Usage:
-    apple_security_poll.py --myacinfo 'DAWTKN...' --session 'FGHT...'
+    asr.py --myacinfo 'DAWTKN...' --session 'FGHT...'
 
 Pass --list to print every entry, most recent submission first, and exit
 instead of polling.
