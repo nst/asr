@@ -2,7 +2,7 @@
 
 Wondering what status have changed on Apple Security portal?
 
-<img src="notification.png" />
+<img src="notification.png" width="400" />
 
 #### Authentication
 
