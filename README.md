@@ -12,7 +12,7 @@ Wondering which status have changed on Apple Security portal?
 
 #### Polling
 
-    python3 asp.py --myacinfo "xxx" --session "y" --state asr.json
+    python3 asp.py --myacinfo "xxx" --session "y" --state asp.json
 
     [2026-12-23 17:59:53] Last poll OK, no change.
 
