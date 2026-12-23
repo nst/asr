@@ -9,7 +9,7 @@ Usage:
 Pass --list to print every entry, most recent submission first, and exit
 instead of polling.
 
-Cookies can also come from the MYACINFO and APPLE_SESSION environment
+Cookies can also come from the MYACINFO and ASP_SESSION environment
 variables, which keeps them out of the process list.
 
 Exit codes: 0 = interrupted or listed, 1 = fetch failed (--list),
@@ -264,8 +264,8 @@ def main():
     parser = argparse.ArgumentParser(description="Report changes in security.apple.com/api/items")
     parser.add_argument("--myacinfo", default=os.environ.get("MYACINFO"),
                         help="myacinfo cookie (default: $MYACINFO)")
-    parser.add_argument("--session", default=os.environ.get("APPLE_SESSION"),
-                        help="session cookie (default: $APPLE_SESSION)")
+    parser.add_argument("--session", default=os.environ.get("ASP_SESSION"),
+                        help="session cookie (default: $ASP_SESSION)")
     parser.add_argument("--interval", type=float, default=60, help="seconds between polls (default: 60)")
     parser.add_argument("--state", metavar="FILE",
                         help="save the last response here, to detect changes across restarts")

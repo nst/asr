@@ -9,16 +9,20 @@ Wondering which status have changed on Apple Security portal?
 - login on security.apple.com
 - inspect response headers
 - copy `myacinfo` and `session` cookies
+- set environment variables
+
+      export MYACINFO="..."
+      export ASP_SESSION="..."
 
 #### Polling
 
-    python3 asp.py --myacinfo "xxx" --session "y" --state asp.json
+    python3 asp.py --state asp.json
 
     [2026-12-23 17:59:53] Last poll OK, no change.
 
 #### List every entry
 
-    python3 asp.py --myacinfo "xxx" --session "y" --list
+    python3 asp.py --list
 
 #### Disclaimer
 
