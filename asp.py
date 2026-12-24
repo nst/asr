@@ -152,37 +152,76 @@ def labels_for(key, item):
     return {}
 
 
-def diff(old, new, path="$", labels=None):
-    """Yield one line per difference. List order is ignored."""
-    def text(value):
-        label = labels.get(value) if labels and isinstance(value, int) else None
-        return f"{show(value)} ({label})" if label else show(value)
+def join(path, key):
+    """Append a dict key to a path, leaving the root ($-free) uncluttered."""
+    return str(key) if not path else f"{path}.{key}"
 
+
+def fmt(value, labels=None):
+    """Render a scalar as text, naming a known integer code (e.g. 2 (Reviewing))."""
+    label = labels.get(value) if labels and isinstance(value, int) else None
+    return f"{show(value)} ({label})" if label else show(value)
+
+
+def render(value, indent=1):
+    """Yield indented lines describing a value; dicts and lists expand one per line."""
+    pad = "  " * indent
+    if isinstance(value, dict) and value:
+        for key in sorted(value):
+            child = value[key]
+            if isinstance(child, (dict, list)) and child:
+                yield f"{pad}{key}:"
+                yield from render(child, indent + 1)
+            else:
+                yield f"{pad}{key}: {fmt(child, labels_for(key, value))}"
+    elif isinstance(value, list) and value:
+        for child in value:
+            if isinstance(child, (dict, list)) and child:
+                yield f"{pad}-"
+                yield from render(child, indent + 1)
+            else:
+                yield f"{pad}- {fmt(child)}"
+    else:
+        yield f"{pad}{fmt(value)}"
+
+
+def change(sign, path, value, labels=None):
+    """Format an added (+) or removed (-) value: inline if scalar, else a block."""
+    if isinstance(value, (dict, list)) and value:
+        return "\n".join([f"{sign} {path}:", *render(value)])
+    return f"{sign} {path}: {fmt(value, labels)}"
+
+
+def diff(old, new, path="", labels=None):
+    """Yield one entry per difference; an entry may span several lines. List order is ignored."""
     if old is MISSING:
-        yield f"+ {path}: {text(new)}"
+        yield change("+", path, new, labels)
     elif new is MISSING:
-        yield f"- {path}: {text(old)}"
+        yield change("-", path, old, labels)
     elif isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
-            yield from diff(old.get(key, MISSING), new.get(key, MISSING), f"{path}.{key}",
-                            labels_for(key, new))
+            yield from diff(old.get(key, MISSING), new.get(key, MISSING),
+                            join(path, key), labels_for(key, new))
     elif isinstance(old, list) and isinstance(new, list):
         # Match items by ID so an insertion doesn't look like everything changed.
         a, b = index_by_id(old), index_by_id(new)
         if a is not None and b is not None:
             for key in list(a) + [k for k in b if k not in a]:
-                yield from diff(a.get(key, MISSING), b.get(key, MISSING), f"{path}[{key}]")
+                item = b[key] if key in b else a[key]  # the matched item, old or new
+                title = item.get("title") if isinstance(item, dict) else None
+                seg = f"{key} · {title}" if title else key
+                yield from diff(a.get(key, MISSING), b.get(key, MISSING), f"{path}[{seg}]")
         else:
-            added = [show(i) for i in new]
-            for item in map(show, old):
-                if item in added:
-                    added.remove(item)
+            extra = list(new)
+            for item in old:
+                if item in extra:  # dicts compare by value, order-independent
+                    extra.remove(item)
                 else:
-                    yield f"- {path}[]: {item}"
-            for item in added:
-                yield f"+ {path}[]: {item}"
+                    yield change("-", f"{path}[]", item)
+            for item in extra:
+                yield change("+", f"{path}[]", item)
     elif show(old) != show(new):
-        yield f"~ {path}: {text(old)} -> {text(new)}"
+        yield f"~ {path}: {fmt(old, labels)} → {fmt(new, labels)}"
 
 
 def status_changes(old, new):
@@ -308,8 +347,9 @@ def main():
                 changes = list(diff(previous, current))
                 if changes:
                     log(f"{len(changes)} change(s):")
-                    for line in changes:
-                        print(f"  {line}", flush=True)
+                    for entry in changes:
+                        for line in entry.splitlines():
+                            print(f"  {line}", flush=True)
                     for title, message in status_changes(previous, current):
                         notify(title, message)
                 else:
